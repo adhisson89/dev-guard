@@ -20,35 +20,53 @@ Al escribir `/dev-guard` en Antigravity o VS Code Copilot Chat, todos los comand
 
 ---
 
-## Instalación en tus agentes
+## Instalación en Windows (PowerShell)
 
-### 1. VS Code Copilot Chat (runtime nuevo + modelos locales)
-
-**Opción A — Global (en todos tus proyectos de VS Code):**
 ```powershell
+# VS Code Copilot Chat global (~\.copilot\skills + ~\.copilot\instructions, optimizado para modelos locales)
 .\install.ps1 -Target vscode-global
-```
-- Instala las skills en `~\.copilot\skills\dev-guard*` con `disable-model-invocation: true` (tu modelo local **no** las carga automáticamente ni gasta tokens; solo se activan cuando escribes `/dev-guard...`).
-- Instala las instrucciones en `~\.copilot\instructions\dev-guard.instructions.md`.
-- Limpia archivos antiguos de `%APPDATA%\Code\User\prompts\` para eliminar el aviso de migración.
 
-**Opción B — Solo en un proyecto específico:**
-```powershell
-.\install.ps1 -Target vscode-project -ProjectPath "C:\ruta\a\tu\proyecto"
-```
-
-### 2. Antigravity
-```powershell
+# Antigravity (~/.gemini/config/plugins/dev-guard)
 .\install.ps1 -Target antigravity
-```
 
-### 3. Instalar en todos tus agentes locales a la vez
-```powershell
+# Todos los agentes locales (Antigravity + VS Code Copilot + ~/.agents/skills + Claude Code)
 .\install.ps1 -Target all
-```
-Instala simultáneamente en Antigravity, VS Code Copilot global (`~\.copilot\`), `~/.agents/skills` (Codex / Gemini CLI / OpenCode) y Claude Code (`~/.claude/skills`).
 
-### 4. Cursor (por proyecto)
-```powershell
+# Por proyecto (VS Code/Copilot o Cursor)
+.\install.ps1 -Target vscode-project -ProjectPath "C:\ruta\a\tu\proyecto"
 .\install.ps1 -Target cursor -ProjectPath "C:\ruta\a\tu\proyecto"
+```
+
+---
+
+## Instalación en Linux / macOS (Bash)
+
+Clona el repositorio en tu laptop Linux y ejecuta `bash install.sh` (o dale permisos con `chmod +x install.sh`):
+
+```bash
+chmod +x install.sh
+
+# VS Code Copilot Chat global (~/.copilot/skills + ~/.copilot/instructions)
+./install.sh vscode-global
+
+# Antigravity (~/.gemini/config/plugins/dev-guard)
+./install.sh antigravity
+
+# Todos los agentes locales (Antigravity + VS Code Copilot + ~/.agents/skills + Claude Code)
+./install.sh all
+
+# Por proyecto (VS Code/Copilot o Cursor)
+./install.sh vscode-project /ruta/a/tu/proyecto
+./install.sh cursor /ruta/a/tu/proyecto
+```
+
+*(También puedes correrlo sin `chmod` usando `bash install.sh all`.)*
+
+---
+
+## Instalación desde GitHub (`npx skills`)
+
+Una vez subido a GitHub:
+```bash
+npx skills add <tu-usuario>/dev-guard
 ```

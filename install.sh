@@ -7,6 +7,27 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILLS=(dev-guard dev-guard-steps dev-guard-time dev-guard-qa)
 LEGACY_SKILLS=(work-steps time-entry pre-qa)
 
+inject_manual_only() {
+  local file="$1"
+  if grep -q "disable-model-invocation:" "$file"; then
+    return
+  fi
+  local tmp
+  tmp="$(mktemp)"
+  awk '
+    BEGIN { inserted = 0 }
+    {
+      sub(/\r$/, "")
+      print
+      if (!inserted && $0 ~ /^name:[[:space:]]*/) {
+        print "disable-model-invocation: true"
+        inserted = 1
+      }
+    }
+  ' "$file" > "$tmp"
+  mv "$tmp" "$file"
+}
+
 copy_skills() {
   local dest="$1"
   local manual_only="${2:-false}"
@@ -20,11 +41,32 @@ copy_skills() {
     rm -rf "$dest/$skill"
     cp -R "$REPO_ROOT/skills/$skill" "$dest/$skill"
     if [[ "$manual_only" == "true" ]]; then
-      local file="$dest/$skill/SKILL.md"
-      if ! grep -q "disable-model-invocation:" "$file"; then
-        sed -i.bak 's/^name: \(.*\)$/name: \1\ndisable-model-invocation: true/' "$file" && rm -f "$file.bak"
-      fi
+      inject_manual_only "$dest/$skill/SKILL.md"
     fi
+  done
+}
+
+cleanup_legacy_vscode_prompts() {
+  local legacy_files=(
+    "pre-qa.prompt.md"
+    "time-entry.prompt.md"
+    "work-steps.prompt.md"
+    "dev-guard.instructions.md"
+  )
+  local dirs=(
+    "$HOME/.config/Code/User/prompts"
+    "$HOME/.config/Code - Insiders/User/prompts"
+    "$HOME/Library/Application Support/Code/User/prompts"
+    "$HOME/Library/Application Support/Code - Insiders/User/prompts"
+  )
+  for dir in "${dirs[@]}"; do
+    [[ -d "$dir" ]] || continue
+    for f in "${legacy_files[@]}"; do
+      if [[ -f "$dir/$f" ]]; then
+        rm -f "$dir/$f"
+        echo "[CLEAN] Removed legacy VS Code prompt -> $dir/$f"
+      fi
+    done
   done
 }
 
@@ -43,6 +85,7 @@ install_vscode_global() {
   mkdir -p "$HOME/.copilot/instructions"
   cp "$REPO_ROOT/.github/instructions/dev-guard.instructions.md" "$HOME/.copilot/instructions/dev-guard.instructions.md"
   copy_skills "$HOME/.copilot/skills" "true"
+  cleanup_legacy_vscode_prompts
   echo "[OK] VS Code Copilot global installed -> $HOME/.copilot"
 }
 
@@ -60,6 +103,20 @@ install_claude() {
   echo "[OK] Claude Code skills installed -> $HOME/.claude/skills"
 }
 
+install_cursor() {
+  local root="$1"
+  mkdir -p "$root/.cursor/rules"
+  {
+    printf '%s\n' "---"
+    printf '%s\n' "description: DevGuard always-on token discipline, step-by-step approval gate, and metric guardrails"
+    printf '%s\n' "alwaysApply: true"
+    printf '%s\n\n' "---"
+    cat "$REPO_ROOT/rules/AGENTS.md"
+  } > "$root/.cursor/rules/dev-guard.mdc"
+  copy_skills "$root/.cursor/skills" "false"
+  echo "[OK] Cursor rules & skills installed -> $root/.cursor"
+}
+
 install_universal() {
   copy_skills "$HOME/.agents/skills" "false"
   echo "[OK] Universal Agent Skills installed -> $HOME/.agents/skills"
@@ -70,6 +127,7 @@ case "$TARGET" in
   vscode-global)  install_vscode_global ;;
   vscode-project) install_vscode_project "$PROJECT_PATH" ;;
   claude)         install_claude ;;
+  cursor)         install_cursor "$PROJECT_PATH" ;;
   universal)      install_universal ;;
   all)
     install_antigravity
@@ -78,7 +136,7 @@ case "$TARGET" in
     install_claude
     ;;
   *)
-    echo "Usage: $0 [antigravity|vscode-global|vscode-project|claude|universal|all] [project_path]"
+    echo "Usage: $0 [antigravity|vscode-global|vscode-project|claude|cursor|universal|all] [project_path]"
     exit 1
     ;;
 esac
