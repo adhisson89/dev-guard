@@ -1,14 +1,12 @@
 ---
-name: work-steps
+name: dev-guard-steps
 description: >-
   Break a development task or ticket into small, committable steps and execute
   strictly ONE step at a time, waiting for explicit user approval before moving
-  on. Ask the user for context first instead of scanning the codebase. Use when
-  starting a ticket, organizing work into atomic commits, or avoiding scope
-  creep and rework.
+  on. Ask the user for context first instead of scanning the codebase.
 ---
 
-# Work Steps — Gated Step-by-Step Execution & Atomic Commits
+# DevGuard Steps — Gated Step-by-Step Execution & Atomic Commits
 
 Break work into small, verifiable steps so every piece produces a clean commit and avoids rework, scope bloat, and wasted tokens.
 
@@ -65,8 +63,8 @@ When the user approves Step N:
      ```
      (Do NOT run `git commit` automatically unless the user asks you to commit.)
    - **Recordatorio de tiempo:** If this step took meaningful effort (≥20–30 min), remind the user:
-     *"Si quieres registrar este bloque hoy y evitar acumular notas, ejecuta `/time-entry` ahora."*
+     *"Si quieres registrar este bloque hoy y evitar acumular notas, ejecuta `/dev-guard-time` ahora."*
 3. **HARD STOP:** Ask:
    > "¿Apruebas el **Paso N** para continuar con el **Paso N+1**? (o dime qué ajustar)"
 
-When the final step is approved, suggest running `/pre-qa` before opening/updating the PR or sending to QA, and `/time-entry` to close out the day's time log cleanly.
+When the final step is approved, suggest running `/dev-guard-qa` before opening/updating the PR or sending to QA, and `/dev-guard-time` to close out the day's time log cleanly.

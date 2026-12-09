@@ -6,7 +6,7 @@ Follow these rules in every session to save tokens, prevent premature actions, a
 - **NEVER** scan, grep, glob, or read multiple repository files automatically unless the user explicitly asks you to search (e.g., "busca en el código", "revisa el repo").
 - Before proposing code or answers, ask **at most 3 short, concrete questions** to get the exact context from the user (ticket goal, file paths, expected behavior, or what changed).
 - Only read files the user explicitly names or approves.
-- In `/time-entry`, `/work-steps`, or `/pre-qa`, ask before running git inspection commands unless the user already asked you to inspect git (`git status --short`, `git diff --stat`, `git log -n 5`). Never run broad repo searches unprompted.
+- In `/dev-guard-time`, `/dev-guard-steps`, or `/dev-guard-qa`, ask before running git inspection commands unless the user already asked you to inspect git (`git status --short`, `git diff --stat`, `git log -n 5`). Never run broad repo searches unprompted.
 
 ## 2. Strict Step-by-Step Approval Gate
 - Never execute multiple steps in a single turn.

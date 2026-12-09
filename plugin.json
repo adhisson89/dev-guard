@@ -2,11 +2,11 @@
   "name": "dev-guard",
   "displayName": "DevGuard",
   "description": "Low-token step-by-step development workflow with strict approval gates, AI-audit-proof time entry generator, and pre-PR/QA return-prevention checklist.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
-    "/work-steps Divide mi tarea actual en pasos pequeños con commits atómicos",
-    "/time-entry Genera una nota de tiempo detallada y a prueba de flags",
-    "/pre-qa Verifica mi cambio antes de enviarlo a Code Review o QA"
+    "/dev-guard-steps Divide mi tarea actual en pasos pequeños con commits atómicos",
+    "/dev-guard-time Genera una nota de tiempo detallada y a prueba de flags",
+    "/dev-guard-qa Verifica mi cambio antes de enviarlo a Code Review o QA"
   ]
 }

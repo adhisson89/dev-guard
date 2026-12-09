@@ -1,7 +1,8 @@
 <#
 .SYNOPSIS
-  Installs the DevGuard plugin/skills into Antigravity, VS Code Copilot Chat,
-  Claude Code, Cursor, or universal Agent Skills directories.
+  Installs DevGuard plugin/skills into Antigravity, VS Code Copilot Chat
+  (new ~/.copilot/skills + ~/.copilot/instructions runtime), Claude Code,
+  Cursor, or universal Agent Skills directories.
 
 .EXAMPLE
   .\install.ps1 -Target all
@@ -17,6 +18,8 @@ param(
 
 $ErrorActionPreference = "Stop"
 $RepoRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
+$Skills = @("dev-guard", "dev-guard-steps", "dev-guard-time", "dev-guard-qa")
+$LegacySkills = @("work-steps", "time-entry", "pre-qa")
 
 function Ensure-Dir([string]$Path) {
   if (-not (Test-Path $Path)) {
@@ -24,13 +27,53 @@ function Ensure-Dir([string]$Path) {
   }
 }
 
-function Copy-Skills([string]$DestSkillsDir) {
+function Copy-Skills([string]$DestSkillsDir, [switch]$ManualOnly) {
   Ensure-Dir $DestSkillsDir
-  foreach ($skill in @("work-steps", "time-entry", "pre-qa")) {
+
+  # Clean up legacy unprefixed skill directories if present
+  foreach ($old in $LegacySkills) {
+    $oldPath = Join-Path $DestSkillsDir $old
+    if (Test-Path $oldPath) { Remove-Item -Path $oldPath -Recurse -Force }
+  }
+
+  foreach ($skill in $Skills) {
     $src = Join-Path $RepoRoot "skills\$skill"
     $dst = Join-Path $DestSkillsDir $skill
     if (Test-Path $dst) { Remove-Item -Path $dst -Recurse -Force }
     Copy-Item -Path $src -Destination $dst -Recurse -Force
+
+    if ($ManualOnly) {
+      # For Copilot local models: disable automatic model loading so skills only run on explicit /dev-guard* slash invocation
+      $skillFile = Join-Path $dst "SKILL.md"
+      $content = Get-Content -Path $skillFile -Raw
+      if ($content -notmatch "disable-model-invocation:") {
+        $content = $content -replace "(?m)^name:\s*(.+)$", "name: `$1`ndisable-model-invocation: true"
+        Set-Content -Path $skillFile -Value $content -Encoding UTF8 -NoNewline
+      }
+    }
+  }
+}
+
+function Cleanup-LegacyVSCodePrompts {
+  $legacyFiles = @(
+    "pre-qa.prompt.md",
+    "time-entry.prompt.md",
+    "work-steps.prompt.md",
+    "dev-guard.instructions.md"
+  )
+  $codeUserDirs = @(
+    (Join-Path $env:APPDATA "Code\User\prompts"),
+    (Join-Path $env:APPDATA "Code - Insiders\User\prompts")
+  ) | Where-Object { Test-Path $_ }
+
+  foreach ($dir in $codeUserDirs) {
+    foreach ($file in $legacyFiles) {
+      $full = Join-Path $dir $file
+      if (Test-Path $full) {
+        Remove-Item -Path $full -Force
+        Write-Host "[CLEAN] Removed legacy VS Code prompt -> $full" -ForegroundColor Yellow
+      }
+    }
   }
 }
 
@@ -50,35 +93,26 @@ function Install-Antigravity {
 }
 
 function Install-VSCodeGlobal {
-  $codeUserDirs = @(
-    (Join-Path $env:APPDATA "Code\User"),
-    (Join-Path $env:APPDATA "Code - Insiders\User")
-  ) | Where-Object { Test-Path $_ }
+  $copilotSkills = Join-Path $HOME ".copilot\skills"
+  $copilotInstr = Join-Path $HOME ".copilot\instructions"
 
-  if ($codeUserDirs.Count -eq 0) {
-    $fallback = Join-Path $env:APPDATA "Code\User"
-    Ensure-Dir $fallback
-    $codeUserDirs = @($fallback)
-  }
+  Ensure-Dir $copilotInstr
+  Copy-Item (Join-Path $RepoRoot ".github\instructions\dev-guard.instructions.md") (Join-Path $copilotInstr "dev-guard.instructions.md") -Force
+  Copy-Skills $copilotSkills -ManualOnly
+  Cleanup-LegacyVSCodePrompts
 
-  foreach ($userDir in $codeUserDirs) {
-    $promptsDir = Join-Path $userDir "prompts"
-    Ensure-Dir $promptsDir
-    Copy-Item (Join-Path $RepoRoot ".github\instructions\dev-guard.instructions.md") (Join-Path $promptsDir "dev-guard.instructions.md") -Force
-    Copy-Item (Join-Path $RepoRoot ".github\prompts\*.prompt.md") $promptsDir -Force
-    Write-Host "[OK] VS Code Copilot Chat (global) installed -> $promptsDir" -ForegroundColor Green
-  }
+  Write-Host "[OK] VS Code Copilot skills installed -> $copilotSkills" -ForegroundColor Green
+  Write-Host "[OK] VS Code Copilot instructions installed -> $copilotInstr" -ForegroundColor Green
 }
 
 function Install-VSCodeProject([string]$Root) {
-  $ghPrompts = Join-Path $Root ".github\prompts"
   $ghInstr = Join-Path $Root ".github\instructions"
+  $ghSkills = Join-Path $Root ".github\skills"
   $agentSkills = Join-Path $Root ".agents\skills"
 
-  Ensure-Dir $ghPrompts
   Ensure-Dir $ghInstr
   Copy-Item (Join-Path $RepoRoot ".github\instructions\dev-guard.instructions.md") (Join-Path $ghInstr "dev-guard.instructions.md") -Force
-  Copy-Item (Join-Path $RepoRoot ".github\prompts\*.prompt.md") $ghPrompts -Force
+  Copy-Skills $ghSkills -ManualOnly
   Copy-Skills $agentSkills
 
   Write-Host "[OK] VS Code / Copilot project files installed -> $Root" -ForegroundColor Green

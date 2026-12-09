@@ -1,5 +1,5 @@
 ---
-name: time-entry
+name: dev-guard-time
 description: >-
   Generate an AI-audit-proof English time entry note when finishing an item or
   work block. Prevents automatic time-tracking flags (thin descriptions,
@@ -7,7 +7,7 @@ description: >-
   blindly scanning the codebase.
 ---
 
-# Time Entry — AI-Audit-Proof Time Log Generator
+# DevGuard Time — AI-Audit-Proof Time Log Generator
 
 Draft a concise, specific, ready-to-paste **English** time entry that passes automated AI performance audits and prevents permanent flags.
 

@@ -1,5 +1,5 @@
 ---
-name: pre-qa
+name: dev-guard-qa
 description: >-
   Run a fast, low-token pre-Code-Review and pre-QA verification checklist
   targeting the most common avoidable return causes (missed edge cases, missing
@@ -7,7 +7,7 @@ description: >-
   Staging, regressions, and undocumented scope changes).
 ---
 
-# Pre-QA — Return-Prevention Gate Before Code Review / QA
+# DevGuard QA — Return-Prevention Gate Before Code Review / QA
 
 Prevent avoidable Code Review and QA returns before submitting an item.
 
@@ -42,7 +42,7 @@ Walk through all 6 gates concisely and mark each as **✅ OK**, **⚠️ Revisar
    - Si maneja archivos o previews: ¿probaste **todos** los formatos soportados (imágenes, **PDFs**, texto plano, etc.)?
 4. **Flujos posteriores y carry-over (Downstream)**
    - ¿Los datos sobreviven los pasos siguientes (p. ej. FNOL → Claim al hacer *bind*, envío de correos con adjunto real y sin HTML crudo)?
-5. **UI, regresiones y suite completa de pruebas**
+5. **UI, regresiones y pruebas**
    - ¿Revisaste detalles visuales con datos reales y nombres largos (altura de modales, truncado de texto)?
    - ¿Verificaste pantallas adyacentes para descartar regresiones y corriste las pruebas completas?
 6. **Cambios de alcance / ambiente (Setup & Billable)**
@@ -56,4 +56,4 @@ Walk through all 6 gates concisely and mark each as **✅ OK**, **⚠️ Revisar
 Output a compact verdict:
 - **Estado:** `LISTO PARA CR/QA` o `PENDIENTE DE AJUSTES`
 - **Acciones pendientes** (si hay alguna marcada con ⚠️).
-- **Sugerencia:** Si encontraste ajustes por hacer, ofrece dividirlos con `/work-steps` (sin editar nada hasta que apruebes). Si todo está listo, recuerda registrar tu nota del día con `/time-entry`.
+- **Sugerencia:** Si encontraste ajustes por hacer, ofrece dividirlos con `/dev-guard-steps` (sin editar nada hasta que apruebes). Si todo está listo, recuerda registrar tu nota del día con `/dev-guard-time`.
