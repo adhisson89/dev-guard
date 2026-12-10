@@ -2,16 +2,17 @@
 .SYNOPSIS
   Installs DevGuard plugin/skills into Antigravity, VS Code Copilot Chat
   (new ~/.copilot/skills + ~/.copilot/instructions runtime), Claude Code,
-  Cursor, or universal Agent Skills directories.
+  Cursor, Codex, or universal Agent Skills directories.
 
 .EXAMPLE
   .\install.ps1 -Target all
   .\install.ps1 -Target vscode-global
   .\install.ps1 -Target vscode-project -ProjectPath "C:\dev\my-repo"
   .\install.ps1 -Target antigravity
+  .\install.ps1 -Target codex
 #>
 param(
-  [ValidateSet("antigravity", "vscode-global", "vscode-project", "claude", "cursor", "universal", "all")]
+  [ValidateSet("antigravity", "vscode-global", "vscode-project", "claude", "cursor", "codex", "universal", "all")]
   [string]$Target = "all",
   [string]$ProjectPath = (Get-Location).Path
 )
@@ -154,6 +155,7 @@ switch ($Target) {
   "vscode-project" { Install-VSCodeProject $ProjectPath }
   "claude"         { Install-Claude }
   "cursor"         { Install-Cursor $ProjectPath }
+  "codex"          { Install-Universal }
   "universal"      { Install-Universal }
   "all" {
     Install-Antigravity
