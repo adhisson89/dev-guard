@@ -128,6 +128,7 @@ case "$TARGET" in
   vscode-project) install_vscode_project "$PROJECT_PATH" ;;
   claude)         install_claude ;;
   cursor)         install_cursor "$PROJECT_PATH" ;;
+  codex)          install_universal ;;
   universal)      install_universal ;;
   all)
     install_antigravity
@@ -136,7 +137,7 @@ case "$TARGET" in
     install_claude
     ;;
   *)
-    echo "Usage: $0 [antigravity|vscode-global|vscode-project|claude|cursor|universal|all] [project_path]"
+    echo "Usage: $0 [antigravity|vscode-global|vscode-project|claude|cursor|codex|universal|all] [project_path]"
     exit 1
     ;;
 esac
