@@ -4,7 +4,7 @@ set -euo pipefail
 TARGET="${1:-all}"
 PROJECT_PATH="${2:-$(pwd)}"
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SKILLS=(dev-guard dev-guard-steps dev-guard-time dev-guard-qa)
+SKILLS=(dev-guard dev-guard-steps dev-guard-time dev-guard-cr dev-guard-qa)
 LEGACY_SKILLS=(work-steps time-entry pre-qa)
 
 inject_manual_only() {

@@ -1,6 +1,6 @@
 # DevGuard Plugin
 
-Plugin multi-agente diseñado para trabajar con **disciplina paso a paso**, **ahorro estricto de tokens** (optimizado también para modelos locales en VS Code Copilot Chat), **entradas de tiempo a prueba de flags de auditoría IA** y **prevención de returns en Code Review / QA**.
+Plugin multi-agente diseñado para trabajar con **disciplina paso a paso**, **ahorro estricto de tokens** (optimizado también para modelos locales en VS Code Copilot Chat), **entradas de tiempo a prueba de flags de auditoría IA**, **Code Reviews estructurados** y **prevención de returns en QA**.
 
 ## Comandos (prefijo único `/dev-guard`)
 
@@ -8,15 +8,16 @@ Al escribir `/dev-guard` en Antigravity o VS Code Copilot Chat, todos los comand
 
 | Comando | Para qué sirve | Métricas que protege |
 | :--- | :--- | :--- |
-| `/dev-guard` | Referencia rápida de comandos (también acepta `/dev-guard steps`, `/dev-guard time`, `/dev-guard qa`). | Acceso rápido |
-| `/dev-guard-steps` | Pide contexto sin quemar tokens, aclara dudas antes de codificar, divide la tarea en pasos pequeños con commits atómicos en inglés y **se detiene tras cada paso esperando tu aprobación**. | **Efficiency**, **Rework**, **Code Reviews**, **Unclear requirements** |
-| `/dev-guard-time` | Audita 6 riesgos de flag y genera una nota de tiempo en inglés lista para copiar/pegar (*What + Where + Why + How tested*). | **Integrity**, **Billable**, **Record adjustment (-44%)** |
-| `/dev-guard-qa` | Checklist rápido de 6 compuertas antes de abrir PR o enviar a QA (conflictos con `Staging`, tabs/plantillas hermanas como APD, PDFs/edge cases, carry-over FNOL→Claim, UI/regresiones y alcance facturable). | **First pass**, **Quality**, **Rework**, **Returns** |
+| `/dev-guard` | Referencia rápida de comandos (también acepta `/dev-guard steps`, `time`, `cr`, `qa`). | Acceso rápido |
+| `/dev-guard-steps` | Pide contexto sin quemar tokens, confirma entendimiento antes de codificar, divide la tarea en pasos pequeños con commits `<num_item>: <Description>` y **se detiene tras cada paso esperando tu aprobación**. | **Efficiency**, **Rework**, **Misunderstood request** |
+| `/dev-guard-time` | Audita 6 riesgos de flag (incluye justificación acumulada desde >1.5h) y genera una nota de tiempo en inglés lista para copiar/pegar (*What + Where + Why + How tested*). | **Integrity**, **Billable**, **Record adjustment (-42%)** |
+| `/dev-guard-cr` | Code Review de PRs propios o de terceros (PR creado/enlazado, `Staging`/migraciones, coverage thresholds, SQL/auth/BOM/nulls) con comentarios en inglés en formato `FileName.ext (Line N / Lines A–B & C–D): ...` agrupados por prioridad (**Bloqueantes / Mejoras / Opcionales**). | **Code Reviews**, **Quality**, **First pass** |
+| `/dev-guard-qa` | Checklist funcional pre-QA de 7 compuertas (matriz de combinaciones y totales, tabs/variantes + persistencia, flujo completo hasta PDF/reportes, control negativo, UI responsive, re-prueba del caso exacto fallido y alcance facturable). | **First pass**, **Quality**, **Rework**, **Returns** |
 
 ### Regla siempre activa (`rules/AGENTS.md` / `~/.copilot/instructions/dev-guard.instructions.md`)
 - **Ahorro de tokens (Pregunta antes de buscar):** el agente nunca escanea ni busca archivos por su cuenta salvo que se lo pidas explícitamente. Primero hace máximo 3 preguntas cortas.
 - **Compuerta de aprobación estricta:** trabaja en **un solo paso a la vez** y se detiene hasta recibir tu aprobación explícita (`ok`, `aprobado`, `sigue`).
-- **Idioma:** conversación en español; **notas de tiempo y commits en inglés**.
+- **Idioma y formato:** conversación en español; **notas de tiempo, comentarios de CR y commits (`<num_item>: Description`) en inglés**.
 
 ---
 
