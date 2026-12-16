@@ -1,5 +1,5 @@
 {
   "name": "dev-guard",
-  "version": "1.0.0",
-  "description": "Low-token step-by-step development workflow with strict approval gates, AI-audit-proof time entry generator, and pre-PR/QA return-prevention checklist."
+  "version": "1.2.0",
+  "description": "Low-token step-by-step development workflow with strict approval gates, AI-audit-proof time entry generator, dedicated Code Review comment formatter, and pre-QA verification checklist."
 }
