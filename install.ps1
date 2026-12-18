@@ -19,7 +19,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 $RepoRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
-$Skills = @("dev-guard", "dev-guard-steps", "dev-guard-time", "dev-guard-cr", "dev-guard-qa")
+$Skills = @("dev-guard", "dev-guard-steps", "dev-guard-time", "dev-guard-cr", "dev-guard-qa", "dev-guard-build")
 $LegacySkills = @("work-steps", "time-entry", "pre-qa")
 
 function Ensure-Dir([string]$Path) {

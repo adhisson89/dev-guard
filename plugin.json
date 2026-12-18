@@ -1,11 +1,12 @@
 {
   "name": "dev-guard",
   "displayName": "DevGuard",
-  "description": "Low-token step-by-step development workflow with strict approval gates, AI-audit-proof time entry generator, dedicated Code Review comment formatter, and pre-QA verification checklist.",
-  "version": "1.2.0",
+  "description": "Low-token step-by-step development workflow with strict approval gates, AI-audit-proof time entry generator, dedicated Code Review comment formatter, pre-QA verification checklist, and CI/GitHub Actions build gate verifier.",
+  "version": "1.3.0",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
     "/dev-guard-steps Divide mi tarea actual en pasos pequeños con commits atómicos",
+    "/dev-guard-build Verifica los gates de CI antes de subir cambios para que la build no se rompa",
     "/dev-guard-cr Revisa este PR y genera comentarios en formato File.tsx (Line N): ...",
     "/dev-guard-time Genera una nota de tiempo detallada y a prueba de flags"
   ]
